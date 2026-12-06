@@ -8,7 +8,7 @@ import {
   projectTable,
   storageCleanupTable,
 } from "../database/schema";
-import { deleteS3Object } from "./s3";
+import { deleteStorageObject } from "./index";
 
 export async function queueStorageCleanup(
   tx: Pick<typeof db, "insert">,
@@ -71,7 +71,7 @@ export async function retryStorageCleanup(): Promise<{ degraded: boolean }> {
         return;
       }
       try {
-        await deleteS3Object(item.objectKey);
+        await deleteStorageObject(item.objectKey);
         await tx
           .delete(storageCleanupTable)
           .where(eq(storageCleanupTable.objectKey, item.objectKey));

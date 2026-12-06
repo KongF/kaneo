@@ -15,7 +15,11 @@ type LookupResource =
   | "comment"
   | "column"
   | "workflowRule"
-  | "customField";
+  | "customField"
+  | "knowledgeBase"
+  | "knowledgeFolder"
+  | "knowledgeDocument"
+  | "knowledgeAsset";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -47,13 +51,21 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   column: "Column not found",
   workflowRule: "Workflow rule not found",
   customField: "Custom field not found",
+  knowledgeBase: "Knowledge base not found",
+  knowledgeFolder: "Knowledge folder not found",
+  knowledgeDocument: "Knowledge document not found",
+  knowledgeAsset: "Knowledge attachment not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
   sources: WorkspaceIdSource[];
 };
 
-type ResourceScope = { workspaceId: string; projectId: string | null };
+type ResourceScope = {
+  workspaceId: string;
+  projectId: string | null;
+  knowledgeBaseId?: string;
+};
 
 async function readJsonObjectBody(
   c: Context,
@@ -109,6 +121,9 @@ export function workspaceAccessMiddleware(
           }
           workspaceId = scope.workspaceId;
           projectIds = scope.projectId ? [scope.projectId] : [];
+          if (scope.knowledgeBaseId) {
+            c.set("knowledgeBaseId", scope.knowledgeBaseId);
+          }
         }
       } else if (source.type === "lookupMany") {
         const body = await readJsonObjectBody(c);
@@ -363,6 +378,96 @@ async function lookupScope(
       return workflowRule ?? null;
     }
 
+    case "knowledgeBase": {
+      const [base] = await db
+        .select({
+          workspaceId: schema.knowledgeBaseTable.workspaceId,
+          baseId: schema.knowledgeBaseTable.id,
+        })
+        .from(schema.knowledgeBaseTable)
+        .where(eq(schema.knowledgeBaseTable.id, id))
+        .limit(1);
+      return base
+        ? {
+            workspaceId: base.workspaceId,
+            projectId: null,
+            knowledgeBaseId: base.baseId,
+          }
+        : null;
+    }
+
+    case "knowledgeFolder": {
+      const [folder] = await db
+        .select({
+          workspaceId: schema.knowledgeBaseTable.workspaceId,
+          baseId: schema.knowledgeBaseTable.id,
+        })
+        .from(schema.knowledgeFolderTable)
+        .innerJoin(
+          schema.knowledgeBaseTable,
+          eq(schema.knowledgeFolderTable.baseId, schema.knowledgeBaseTable.id),
+        )
+        .where(eq(schema.knowledgeFolderTable.id, id))
+        .limit(1);
+      return folder
+        ? {
+            workspaceId: folder.workspaceId,
+            projectId: null,
+            knowledgeBaseId: folder.baseId,
+          }
+        : null;
+    }
+
+    case "knowledgeDocument": {
+      const [document] = await db
+        .select({
+          workspaceId: schema.knowledgeBaseTable.workspaceId,
+          baseId: schema.knowledgeBaseTable.id,
+        })
+        .from(schema.knowledgeDocumentTable)
+        .innerJoin(
+          schema.knowledgeBaseTable,
+          eq(
+            schema.knowledgeDocumentTable.baseId,
+            schema.knowledgeBaseTable.id,
+          ),
+        )
+        .where(eq(schema.knowledgeDocumentTable.id, id))
+        .limit(1);
+      return document
+        ? {
+            workspaceId: document.workspaceId,
+            projectId: null,
+            knowledgeBaseId: document.baseId,
+          }
+        : null;
+    }
+
+    case "knowledgeAsset": {
+      const [asset] = await db
+        .select({
+          workspaceId: schema.knowledgeAssetTable.workspaceId,
+          baseId: schema.knowledgeDocumentTable.baseId,
+        })
+        .from(schema.knowledgeAssetTable)
+        .innerJoin(
+          schema.knowledgeDocumentTable,
+          eq(
+            schema.knowledgeAssetTable.documentId,
+            schema.knowledgeDocumentTable.id,
+          ),
+        )
+        .where(eq(schema.knowledgeAssetTable.id, id))
+        .limit(1);
+      return asset
+        ? {
+            workspaceId: asset.workspaceId,
+            projectId: null,
+            knowledgeBaseId: asset.baseId,
+          }
+        : null;
+    }
+
     case "customField": {
       const [field] = await db
         .select({
@@ -487,5 +592,25 @@ export const workspaceAccess = {
         { type: "lookup", resource: "project", idKey },
         { type: "query", key: "workspaceId" },
       ],
+    }),
+
+  fromKnowledgeBase: (idKey = "baseId") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "knowledgeBase", idKey }],
+    }),
+
+  fromKnowledgeFolder: (idKey = "folderId") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "knowledgeFolder", idKey }],
+    }),
+
+  fromKnowledgeDocument: (idKey = "documentId") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "knowledgeDocument", idKey }],
+    }),
+
+  fromKnowledgeAsset: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "knowledgeAsset", idKey }],
     }),
 };

@@ -24,7 +24,7 @@ import {
   isImageContentType,
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
-} from "../storage/s3";
+} from "../storage";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,

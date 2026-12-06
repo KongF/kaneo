@@ -33,6 +33,7 @@ import {
 import { taskIsCompleted } from "../task-is-completed";
 import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
+import { loadAllowedTransitionSlugs } from "../../column/allowed-transitions";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
@@ -291,13 +292,16 @@ async function getTasksPage(
       ?.push(options.publicOnly ? publicExternalLink(link) : link);
   }
 
-  const projectColumns = await db
-    .select()
-    .from(columnTable)
-    .where(eq(columnTable.projectId, projectId))
-    .orderBy(asc(columnTable.position), asc(columnTable.id))
-    .limit(relatedPageSize)
-    .offset(relatedOffset);
+  const [projectColumns, allowedTransitions] = await Promise.all([
+    db
+      .select()
+      .from(columnTable)
+      .where(eq(columnTable.projectId, projectId))
+      .orderBy(asc(columnTable.position), asc(columnTable.id))
+      .limit(relatedPageSize)
+      .offset(relatedOffset),
+    loadAllowedTransitionSlugs(projectId),
+  ]);
 
   // Keep every selected task representable even when its column falls on a
   // later metadata page. At most 100 distinct task statuses can be present.
@@ -448,6 +452,8 @@ async function getTasksPage(
     position: column.position,
     icon: column.icon,
     isFinal: column.isFinal,
+    allowedTransitionSlugs: allowedTransitions.get(column.id) ?? [],
+    transitionsRestricted: column.transitionsRestricted,
     tasks: tasksByStatus.get(column.slug) ?? [],
   }));
 

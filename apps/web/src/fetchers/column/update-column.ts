@@ -9,6 +9,8 @@ async function updateColumn(
     icon?: string | null;
     color?: string | null;
     isFinal?: boolean;
+    transitionsRestricted?: boolean;
+    allowedTransitionSlugs?: string[];
   },
 ) {
   const response = await client.column[":id"].$put({

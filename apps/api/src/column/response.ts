@@ -19,6 +19,14 @@ export const columnSchema = z
       description:
         "Marks the column as a done state, which stops overdue reminders for tasks in it.",
     }),
+    transitionsRestricted: z.boolean().optional().openapi({
+      description:
+        "When true, tasks may only move to the columns listed in allowedTransitionSlugs.",
+    }),
+    allowedTransitionSlugs: z.array(z.string()).optional().openapi({
+      description:
+        "Column slugs a task may move to from this column, in board order. Empty or omitted means no restriction.",
+    }),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })

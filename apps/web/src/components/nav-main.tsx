@@ -1,5 +1,13 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { CircleCheck, House, Inbox, Mail, Puzzle, Users } from "lucide-react";
+import {
+  BookOpen,
+  CircleCheck,
+  House,
+  Inbox,
+  Mail,
+  Puzzle,
+  Users,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -17,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { usePlugins } from "@/lib/plugins/runtime/plugins-context";
 import { selectContributions } from "@/lib/plugins/runtime/select-contributions";
 import { usePluginLabel } from "@/lib/plugins/runtime/use-plugin-label";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 type NavItem = {
   title: string;
@@ -36,6 +45,7 @@ export function NavMain() {
   const { data: invitations = [] } = usePendingInvitations();
   const { data: notifications = [] } = useGetNotifications(workspace?.id);
   const { data: assignedTasks } = useGetAssignedTasks(workspace?.id, true);
+  const { canReadKnowledge } = useWorkspacePermission();
 
   const { plugins, workspaceId: pluginWorkspaceId } = usePlugins();
   const pluginLabel = usePluginLabel();
@@ -62,6 +72,15 @@ export function NavMain() {
       url: `${homeUrl}/my-tasks`,
       count: assignedTasks?.total,
     },
+    ...(canReadKnowledge()
+      ? [
+          {
+            title: t("navigation:sidebar.knowledge"),
+            icon: BookOpen,
+            url: `${homeUrl}/knowledge`,
+          },
+        ]
+      : []),
     {
       title: t("navigation:sidebar.members"),
       icon: Users,

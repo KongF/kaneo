@@ -14,12 +14,12 @@ export type TaskLayout = "board" | "list" | "calendar" | PluginLayoutId;
 
 export type PriorityIconStyle = "marks" | "classic";
 
+export const THEME_VALUES = ["light", "dark", "system", "feishu"] as const;
+export type Theme = (typeof THEME_VALUES)[number];
+
 type UserPreferencesStore = {
-  theme: "light" | "dark" | "system";
-  setTheme: (
-    theme: "light" | "dark" | "system",
-    coordinates?: { x: number; y: number },
-  ) => void;
+  theme: Theme;
+  setTheme: (theme: Theme, coordinates?: { x: number; y: number }) => void;
 
   viewMode: "board" | "list";
   setViewMode: (mode: "board" | "list") => void;
@@ -75,10 +75,7 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
   persist(
     (set) => ({
       theme: "dark",
-      setTheme: (
-        theme: "light" | "dark" | "system",
-        coordinates?: { x: number; y: number },
-      ) => {
+      setTheme: (theme: Theme, coordinates?: { x: number; y: number }) => {
         if (coordinates) {
           document.documentElement.style.setProperty(
             "--x",

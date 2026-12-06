@@ -439,6 +439,219 @@ input:-webkit-autofill:active {
   --avatar-unassigned-foreground: #8a8a8a;
 }
 
+/* Feishu-inspired palette. Paired with .dark on the root element when the
+   system prefers dark, so `dark:` utilities keep working. */
+.feishu {
+  --font-sans:
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "Geist Variable",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  --font-heading: var(--font-sans);
+  --radius: 0.375rem;
+  --accent: #eff0f1;
+  --accent-foreground: #1f2329;
+  --background: #ffffff;
+  --border: #dee0e3;
+  --card: #ffffff;
+  --card-foreground: #1f2329;
+  --destructive: #f54a45;
+  --destructive-foreground: #d83931;
+  --foreground: #1f2329;
+  --info: #3370ff;
+  --info-foreground: #3370ff;
+  --input: #d0d3d6;
+  --muted: #f5f6f7;
+  --muted-foreground: #646a73;
+  --popover: #ffffff;
+  --popover-foreground: #1f2329;
+  --primary: #3370ff;
+  --primary-foreground: #ffffff;
+  --ring: #4e83fd;
+  --secondary: #eff0f1;
+  --secondary-foreground: #1f2329;
+  --success: #34c724;
+  --success-foreground: #2ea121;
+  --warning: #ff8800;
+  --warning-foreground: #d86e00;
+  --chart-1: #3370ff;
+  --chart-2: #34c724;
+  --chart-3: #ff8800;
+  --chart-4: #7f3bf5;
+  --chart-5: #14c0ff;
+  --sidebar: #f5f6f7;
+  --sidebar-foreground: #646a73;
+  --sidebar-primary: #3370ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff0f1;
+  --sidebar-accent-foreground: #1f2329;
+  --sidebar-border: #dee0e3;
+  --sidebar-ring: #3370ff;
+  --sidebar-active: linear-gradient(to bottom, #e1eaff, #e1eaff);
+  --sidebar-active-shadow: none;
+  --sidebar-selected-foreground: #3370ff;
+  --code: #ffffff;
+  --code-foreground: #1f2329;
+  --code-highlight: #eff0f1;
+  --board-lane: #f5f6f7;
+  --board-card: #ffffff;
+  --board-card-border: #dee0e3;
+  --board-card-border-hover: #c9cdd4;
+  --board-card-selected: #e1eaff;
+  --board-card-selected-border: #3370ff;
+  --board-card-focus: #3370ff;
+  --board-card-ring: #3370ff40;
+  --board-card-shadow: 0 1px 2px #1f23290a;
+  --board-card-done: #ffffffb3;
+  --board-card-done-border: #dee0e380;
+  --board-id: #8f959e;
+  --board-id-done: #b0b4ba;
+  --board-title: #1f2329;
+  --board-title-done: #8f959e;
+  --chip-border: #dee0e3;
+  --chip-border-hover: #c9cdd4;
+  --chip-hover: #eff0f1;
+  --chip-border-open: #3370ff66;
+  --chip-open: #e1eaff;
+  --chip-foreground: #1f2329;
+  --chip-muted: #646a73;
+  --chip-icon: #8f959e;
+  --priority-bar: #646a73;
+  --priority-bar-empty: #dee0e3;
+  --priority-low: #3370ff;
+  --priority-medium: #ff8800;
+  --priority-high: #f77234;
+  --priority-urgent: #f54a45;
+  --due-overdue: #f54a45;
+  --avatar: #eff0f1;
+  --avatar-selected: #e1eaff;
+  --avatar-done: #f5f6f7;
+  --avatar-border: #dee0e3;
+  --avatar-foreground: #646a73;
+  --avatar-foreground-done: #8f959e;
+  --avatar-unassigned: #f5f6f7;
+  --avatar-unassigned-foreground: #8f959e;
+}
+
+.dark.feishu {
+  --accent: #2b2b2d;
+  --accent-foreground: #e8e8e8;
+  --background: #1a1a1a;
+  --border: #3a3a3c;
+  --card: #242426;
+  --card-foreground: #e8e8e8;
+  --destructive: #f54a45;
+  --destructive-foreground: #ff8f8b;
+  --foreground: #e8e8e8;
+  --info: #4e83fd;
+  --info-foreground: #7aa2ff;
+  --input: #3a3a3c;
+  --muted: #2b2b2d;
+  --muted-foreground: #a6a6a8;
+  --popover: #242426;
+  --popover-foreground: #e8e8e8;
+  --primary: #4e83fd;
+  --primary-foreground: #ffffff;
+  --ring: #4e83fd;
+  --secondary: #2b2b2d;
+  --secondary-foreground: #e8e8e8;
+  --success: #34c724;
+  --success-foreground: #7be26f;
+  --warning: #ff8800;
+  --warning-foreground: #ffb45c;
+  --chart-1: #4e83fd;
+  --chart-2: #34c724;
+  --chart-3: #ff8800;
+  --chart-4: #9c6bff;
+  --chart-5: #2bc4ff;
+  --sidebar: #1f1f21;
+  --sidebar-foreground: #a6a6a8;
+  --sidebar-primary: #4e83fd;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2b2b2d;
+  --sidebar-accent-foreground: #e8e8e8;
+  --sidebar-border: #3a3a3c;
+  --sidebar-ring: #4e83fd;
+  --sidebar-active: linear-gradient(to bottom, #2b3854, #263248);
+  --sidebar-active-shadow: inset 0 0 0 1px #4e83fd33;
+  --sidebar-selected-foreground: #7aa2ff;
+  --code: #242426;
+  --code-foreground: #e8e8e8;
+  --code-highlight: #ffffff0f;
+  --board-lane: #202022;
+  --board-card: #242426;
+  --board-card-border: #333335;
+  --board-card-border-hover: #4a4a4c;
+  --board-card-selected: #263248;
+  --board-card-selected-border: #4e83fd;
+  --board-card-focus: #4e83fd;
+  --board-card-ring: #4e83fd40;
+  --board-card-shadow: 0 1px 2px #00000040, 0 4px 12px -4px #00000066;
+  --board-card-done: #ffffff05;
+  --board-card-done-border: #ffffff0a;
+  --board-id: #8f959e;
+  --board-id-done: #6b6b6d;
+  --board-title: #e8e8e8;
+  --board-title-done: #8f959e;
+  --chip-border: #ffffff1f;
+  --chip-border-hover: #ffffff33;
+  --chip-hover: #ffffff0f;
+  --chip-border-open: #4e83fd66;
+  --chip-open: #263248;
+  --chip-foreground: #d4d4d6;
+  --chip-muted: #9a9a9c;
+  --chip-icon: #8f959e;
+  --priority-bar: #a6a6a8;
+  --priority-bar-empty: #ffffff24;
+  --priority-low: #7aa2ff;
+  --priority-medium: #ffb45c;
+  --priority-high: #ff8a68;
+  --priority-urgent: #f54a45;
+  --due-overdue: #ff8f8b;
+  --avatar: #2b2b2d;
+  --avatar-selected: #263248;
+  --avatar-done: #242426;
+  --avatar-border: #ffffff1f;
+  --avatar-foreground: #d4d4d6;
+  --avatar-foreground-done: #8f959e;
+  --avatar-unassigned: #2b2b2d;
+  --avatar-unassigned-foreground: #8f959e;
+}
+
+/* Feishu chrome: 34px nav rows with 6px corners, 8px cards, and a flat
+   light-blue selected row instead of the default gradient and ring. */
+.feishu [data-slot="sidebar-menu-button"],
+.feishu [data-slot="sidebar-menu-sub-button"] {
+  border-radius: 0.375rem;
+}
+
+.feishu [data-slot="sidebar-menu-button"] {
+  height: 2.125rem;
+  font-size: 0.8125rem;
+}
+
+.feishu [data-slot="sidebar-menu-button"][data-active="true"],
+.feishu [data-slot="sidebar-menu-sub-button"][data-active="true"] {
+  color: var(--sidebar-selected-foreground);
+}
+
+.feishu [data-slot="sidebar-group-label"] {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.feishu [data-slot="task-card"],
+.feishu [data-slot="card"] {
+  border-radius: 0.5rem;
+}
+
+.feishu [data-slot="card"]::before {
+  border-radius: calc(0.5rem - 1px);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

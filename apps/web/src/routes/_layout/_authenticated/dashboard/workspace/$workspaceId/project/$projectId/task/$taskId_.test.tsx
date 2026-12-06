@@ -195,7 +195,9 @@ const { passThrough } = vi.hoisted(() => ({
     default: ({ children }: { children: unknown }) => children,
   }),
 }));
-vi.mock("@/components/task/task-status-popover", passThrough);
+vi.mock("@/components/task/properties/task-status-transitions", () => ({
+  TaskStatusTransitions: () => null,
+}));
 vi.mock("@/components/task/task-priority-popover", passThrough);
 vi.mock("@/components/task/task-assignee-popover", passThrough);
 vi.mock("@/components/task/task-labels-popover", passThrough);

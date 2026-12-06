@@ -36,6 +36,24 @@ export default function SubtaskStatusPopover({
     ? tasks[0]?.status
     : undefined;
 
+  // A target must be reachable from every selected task. If any task sits in
+  // an unrestricted column, the whole selection stays unrestricted.
+  let allowedTargets: string[] | null = null;
+  for (const task of tasks) {
+    const column = columns.find(
+      (entry) => entry.slug === task.status || entry.id === task.status,
+    );
+    if (!column?.transitionsRestricted) {
+      allowedTargets = null;
+      break;
+    }
+    const list = column.allowedTransitionSlugs ?? [];
+    allowedTargets =
+      allowedTargets === null
+        ? [...list]
+        : allowedTargets.filter((slug) => list.includes(slug));
+  }
+
   const changeStatus = async (status: string) => {
     setOpen(false);
     try {
@@ -58,7 +76,7 @@ export default function SubtaskStatusPopover({
         <OptionMenu
           label={t("tasks:status.label")}
           placeholder={t("tasks:bulk.statusPlaceholder")}
-          options={statusMenuOptions(columns, current)}
+          options={statusMenuOptions(columns, current, allowedTargets)}
           onSelect={changeStatus}
         />
       </PopoverContent>

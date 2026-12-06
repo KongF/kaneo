@@ -71,13 +71,23 @@ export default function TaskCardContextMenuContent({
           name: col.name,
           icon: col.icon,
           isFinal: col.isFinal,
+          allowedTransitionSlugs: col.allowedTransitionSlugs ?? [],
+          transitionsRestricted: col.transitionsRestricted ?? false,
         }))
       : columnsData.map((col) => ({
           slug: col.slug,
           name: col.name,
           icon: col.icon,
           isFinal: col.isFinal,
+          allowedTransitionSlugs: col.allowedTransitionSlugs ?? [],
+          transitionsRestricted: col.transitionsRestricted ?? false,
         }));
+  const currentStatusColumn = columns.find(
+    (entry) => entry.slug === task.status,
+  );
+  const allowedTargets = currentStatusColumn?.allowedTransitionSlugs ?? [];
+  const transitionsRestricted =
+    currentStatusColumn?.transitionsRestricted ?? false;
   const { data: projectMembers } = useGetProjectMembers({
     workspaceId: taskCardContext.worskpaceId,
     projectId: taskCardContext.projectId,
@@ -221,6 +231,11 @@ export default function TaskCardContextMenuContent({
                 key={col.slug}
                 checked={task.status === col.slug}
                 onCheckedChange={() => handleChange("status", col.slug)}
+                disabled={
+                  transitionsRestricted &&
+                  col.slug !== task.status &&
+                  !allowedTargets.includes(col.slug)
+                }
                 closeOnClick
                 className="[&_svg]:text-muted-foreground"
               >

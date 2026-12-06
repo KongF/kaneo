@@ -16,6 +16,8 @@ export function useUpdateColumn() {
         icon?: string | null;
         color?: string | null;
         isFinal?: boolean;
+        transitionsRestricted?: boolean;
+        allowedTransitionSlugs?: string[];
       };
     }) => updateColumn(id, data),
     onSuccess: async (_, variables) => {

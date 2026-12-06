@@ -736,6 +736,7 @@
 			"selectTheme": "选择主题",
 			"themeLight": "浅色",
 			"themeDark": "深色",
+			"themeFeishu": "飞书",
 			"themeSystem": "跟随系统",
 			"language": "语言",
 			"selectLanguage": "选择语言",
@@ -902,6 +903,7 @@
 				"project": "项目",
 				"task": "任务",
 				"label": "标签",
+				"knowledge": "知识库",
 				"workspace": "工作区",
 				"organization": "工作区管理",
 				"member": "成员",
@@ -970,6 +972,28 @@
 					"delete": {
 						"label": "删除",
 						"description": "可以删除标签"
+					}
+				},
+				"knowledge": {
+					"create": {
+						"label": "创建",
+						"description": "可以创建知识库页面"
+					},
+					"read": {
+						"label": "查看",
+						"description": "可以查看知识库页面"
+					},
+					"update": {
+						"label": "更新",
+						"description": "可以编辑知识库页面并上传附件"
+					},
+					"delete": {
+						"label": "删除",
+						"description": "可以删除知识库页面"
+					},
+					"share": {
+						"label": "分享",
+						"description": "可以创建只读分享链接"
 					}
 				},
 				"workspace": {
@@ -1227,6 +1251,14 @@
 			"subtitle": "看板上的列，以及在列之间移动任务的规则。",
 			"columnsTitle": "列",
 			"columnsDescription": "拖动以重新排序。完成列中的任务会计为已完成。",
+			"transitionsTitle": "状态流转",
+			"transitionsDescription": "配置任务在各个状态之间允许的流转路径。全部勾选表示不限制。",
+			"transitionsFrom": "当前 \\ 目标",
+			"transitionsAny": "不限",
+			"transitionsSelf": "同一状态",
+			"transitionCellAria": "允许 {{from}} → {{to}}",
+			"transitionsHint": "勾选的单元格表示允许流转。整行都不勾选表示禁止任何流转；全部勾选表示不限制。",
+			"transitionsEmpty": "至少添加两列后才能配置状态流转。",
 			"automationTitle": "自动化",
 			"automationDescription": "当已连接的仓库中发生事件时，移动关联的任务。"
 		},
@@ -1252,7 +1284,13 @@
 			"deleteTitle": "删除“{{name}}”？",
 			"doneHeader": "完成",
 			"dragAria": "重新排序 {{name}}",
-			"reorderError": "重新排序列失败"
+			"reorderError": "重新排序列失败",
+			"transitionsAria": "配置 {{name}} 的状态流转规则",
+			"transitionsClear": "取消限制",
+			"transitionsHint": "只有勾选的列才能接收此列的任务。",
+			"transitionsHintUnrestricted": "未设置限制：任务可以移动到任意列。",
+			"transitionsRestrict": "限制流转",
+			"transitionsTitle": "允许的下一个状态列"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -2880,6 +2918,194 @@
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
 		}
 	},
+	"knowledge": {
+		"pageTitle": "知识库",
+		"newBase": "新建知识库",
+		"newFolder": "新建目录",
+		"newDocument": "新建文档",
+		"backToBases": "全部知识库",
+		"base": {
+			"createTitle": "新建知识库",
+			"created": "知识库已创建",
+			"namePlaceholder": "知识库名称",
+			"descriptionPlaceholder": "描述（可选）",
+			"create": "创建",
+			"cancel": "取消",
+			"noDescription": "暂无描述",
+			"documentCount_one": "{{count}} 篇文档",
+			"documentCount_other": "{{count}} 篇文档",
+			"delete": "删除知识库",
+			"deleteConfirm": "删除「{{name}}」及其所有目录和文档？此操作无法撤销。",
+			"deleted": "知识库已删除"
+		},
+		"tree": {
+			"searchPlaceholder": "搜索文档…",
+			"searching": "搜索中…",
+			"noResults": "没有匹配的文档",
+			"empty": "还没有目录或文档",
+			"newDocument": "新建文档",
+			"createFolderTitle": "新建目录",
+			"folderNamePlaceholder": "目录名称",
+			"folderCreated": "目录已创建",
+			"folderActions": "目录操作",
+			"renameFolder": "重命名目录",
+			"deleteFolder": "删除目录",
+			"deleteFolderConfirm": "删除这个目录？其中的文档会移动到知识库根目录。",
+			"folderNamePrompt": "目录名称",
+			"untitledDocument": "未命名文档",
+			"moveToRoot": "拖到这里移到知识库根目录"
+		},
+		"empty": {
+			"title": "还没有知识库",
+			"description": "创建一个知识库，用来整理这个工作区的文档、操作手册和笔记。"
+		},
+		"emptyDocument": {
+			"title": "选择一个文档",
+			"description": "从左侧目录中选择文档，或者新建一个文档。"
+		},
+		"visibility": {
+			"workspace": "工作区可见",
+			"members": "指定成员",
+			"private": "私密"
+		},
+		"settings": {
+			"title": "知识库设置",
+			"description": "管理知识库信息以及谁可以访问。",
+			"name": "名称",
+			"descriptionLabel": "描述",
+			"visibility": "可见范围",
+			"visibilityHint": "「工作区可见」允许所有拥有知识库读取权限的成员访问；「指定成员」和「私密」仅允许下方列出的成员访问。",
+			"members": "成员与角色",
+			"membersHint": "管理员可管理设置和成员；编辑者可创建和编辑文档；查看者只能阅读。",
+			"creator": "创建者",
+			"addMember": "添加成员",
+			"memberPlaceholder": "选择工作区成员",
+			"role": "角色",
+			"removeMember": "移除成员",
+			"removeMemberConfirm": "将该成员从知识库中移除？",
+			"noMembers": "还没有成员",
+			"roles": {
+				"admin": "管理员",
+				"editor": "编辑者",
+				"viewer": "查看者"
+			},
+			"save": "保存设置",
+			"saved": "知识库设置已保存"
+		},
+		"editor": {
+			"titlePlaceholder": "文档标题",
+			"contentPlaceholder": "开始编写…",
+			"tagsPlaceholder": "标签，用逗号分隔",
+			"folder": "目录",
+			"rootFolder": "知识库根目录",
+			"save": "保存",
+			"delete": "删除文档",
+			"deleteConfirm": "删除这个文档？此操作无法撤销。",
+			"deleted": "文档已删除",
+			"saved": "文档已保存",
+			"shareLinkCopied": "分享链接已复制",
+			"createShareLink": "创建只读分享链接",
+			"copyShareLink": "复制只读分享链接",
+			"disableShare": "关闭分享",
+			"shareDisabled": "已关闭分享",
+			"shared": "只读链接已开启",
+			"unsaved": "有未保存的修改",
+			"saving": "保存中…",
+			"savedState": "所有修改已保存"
+		},
+		"aside": {
+			"outline": "文档大纲",
+			"emptyOutline": "添加标题后会自动生成大纲。",
+			"info": "文档信息",
+			"creator": "创建者",
+			"createdAt": "创建时间",
+			"updatedAt": "更新时间",
+			"words": "字数"
+		},
+		"history": {
+			"title": "历史版本",
+			"description": "这里保存文档之前的版本。恢复前会先把当前内容存为一个新版本，方便随时退回。",
+			"loading": "正在加载版本…",
+			"empty": "还没有历史版本。文档内容变化后会自动生成。",
+			"unknownAuthor": "未知成员",
+			"restore": "恢复此版本",
+			"restoreConfirm": "恢复到这个版本？当前内容会先保存到历史记录中。",
+			"restored": "文档已恢复"
+		},
+		"comments": {
+			"title": "评论",
+			"empty": "还没有评论，来开始讨论吧。",
+			"placeholder": "写下评论…",
+			"submit": "发表评论",
+			"delete": "删除评论",
+			"deleteConfirm": "删除这条评论？",
+			"deleted": "评论已删除",
+			"unknownAuthor": "未知成员"
+		},
+		"favorite": {
+			"add": "收藏知识库",
+			"remove": "取消收藏",
+			"added": "已加入收藏",
+			"removed": "已取消收藏",
+			"section": "我的收藏"
+		},
+		"recent": {
+			"title": "最近访问"
+		},
+		"share": {
+			"notFound": "这个分享文档不存在或已取消分享。",
+			"copyLink": "复制链接",
+			"copied": "链接已复制",
+			"updated": "更新于 {{date}}",
+			"poweredBy": "由 Kaneo 提供分享",
+			"readOnly": "只读分享"
+		},
+		"shareDialog": {
+			"title": "分享文档",
+			"description": "任何拿到链接的人都可以查看这篇只读文档。",
+			"on": "分享已开启",
+			"off": "分享已关闭",
+			"onDescription": "任何拿到链接的人都可以查看这篇文档。",
+			"offDescription": "仅知识库成员可以访问这篇文档。",
+			"public": "公开",
+			"private": "私密",
+			"linkLabel": "分享链接",
+			"copy": "复制链接",
+			"open": "在新标签页打开",
+			"enable": "创建分享链接",
+			"regenerate": "重新生成链接",
+			"regenerateConfirm": "重新生成链接？旧链接将立即失效。",
+			"regeneratedToast": "分享链接已重新生成",
+			"disable": "停止分享",
+			"disableConfirm": "停止分享？当前链接将立即失效。",
+			"disabledToast": "已停止分享",
+			"enabledToast": "分享链接已创建"
+		},
+		"errors": {
+			"loadBaseFailed": "无法加载知识库。",
+			"loadDocumentFailed": "无法加载文档。",
+			"createBaseFailed": "无法创建知识库。",
+			"deleteBaseFailed": "无法删除知识库。",
+			"createDocumentFailed": "无法创建文档。",
+			"saveFailed": "无法保存文档。",
+			"deleteFailed": "无法删除文档。",
+			"createFolderFailed": "无法创建目录。",
+			"updateFolderFailed": "无法更新目录。",
+			"deleteFolderFailed": "无法删除目录。",
+			"shareFailed": "无法更新分享设置。",
+			"updateBaseFailed": "无法更新知识库。",
+			"addMemberFailed": "无法添加成员。",
+			"updateMemberFailed": "无法更新成员角色。",
+			"removeMemberFailed": "无法移除成员。",
+			"reorderFailed": "无法调整知识库顺序。",
+			"loadVersionsFailed": "无法加载历史版本。",
+			"restoreVersionFailed": "无法恢复该版本。",
+			"loadCommentsFailed": "无法加载评论。",
+			"createCommentFailed": "无法发表评论。",
+			"deleteCommentFailed": "无法删除评论。",
+			"favoriteFailed": "无法更新收藏状态。"
+		}
+	},
 	"navigation": {
 		"commandPalette": {
 			"suggestions": "建议",
@@ -2912,7 +3138,8 @@
 			"home": "首页",
 			"inbox": "收件箱",
 			"invitePeople": "邀请成员",
-			"myTasks": "我的任务"
+			"myTasks": "我的任务",
+			"knowledge": "知识库"
 		},
 		"projectList": {
 			"viewProject": "查看项目",
@@ -3292,7 +3519,10 @@
 			"in-review": "评审中",
 			"done": "已完成",
 			"archived": "已归档",
-			"planned": "已计划"
+			"planned": "已计划",
+			"noTransitions": "暂无可用流转",
+			"transitionTo": "转 {{name}}",
+			"transitions": "状态流转"
 		},
 		"priority": {
 			"label": "优先级",
@@ -3798,7 +4028,8 @@
 			"loadErrorTitle": "此看板未能加载",
 			"loadErrorDescription": "获取任务时出错。请检查网络连接后重试。",
 			"refreshError": "无法刷新此看板，内容可能不是最新的。",
-			"tryAgain": "重试"
+			"tryAgain": "重试",
+			"transitionBlocked": "任务无法从“{{from}}”移动到“{{to}}”。请选择允许的列。"
 		},
 		"recurrence": {
 			"daily_other": "每 {{count}} 天",

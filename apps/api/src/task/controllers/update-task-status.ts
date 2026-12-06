@@ -5,6 +5,7 @@ import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
+import { assertStatusTransitionAllowed } from "./assert-status-transition";
 
 async function updateTaskStatus({
   id,
@@ -20,6 +21,13 @@ async function updateTaskStatus({
     after: updatedTask,
     workspaceId,
   } = await withLockedTask(id, async (tx, existingTask) => {
+    await assertStatusTransitionAllowed(
+      tx,
+      existingTask.projectId,
+      existingTask.status,
+      status,
+    );
+
     const columnId = await resolveTaskStatusColumn(
       tx,
       existingTask.projectId,

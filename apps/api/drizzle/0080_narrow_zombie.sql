@@ -1,0 +1,1 @@
+ALTER TABLE "column" ADD COLUMN "transitions_restricted" boolean DEFAULT false NOT NULL;

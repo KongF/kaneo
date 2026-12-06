@@ -2,6 +2,7 @@ import { i18n } from "@/lib/i18n";
 import { client } from "@kaneo/libs";
 import { HttpError } from "@/lib/http-error";
 import { getImageAltText, isSupportedImageFile } from "@/lib/upload-task-image";
+import { resolveStorageUploadUrl } from "@/lib/storage-upload-url";
 
 export async function uploadDraftAsset(projectId: string, file: File) {
   const json = {
@@ -16,7 +17,7 @@ export async function uploadDraftAsset(projectId: string, file: File) {
   });
   if (!response.ok) throw await HttpError.fromResponse(response);
   const upload = await response.json();
-  const stored = await fetch(upload.uploadUrl, {
+  const stored = await fetch(resolveStorageUploadUrl(upload.uploadUrl), {
     method: "PUT",
     headers: upload.headers,
     body: file,

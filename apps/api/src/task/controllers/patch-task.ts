@@ -12,6 +12,7 @@ import {
 import type { z } from "../../openapi";
 import type { patchTaskBody } from "../schema";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
+import { assertStatusTransitionAllowed } from "./assert-status-transition";
 import {
   publishTaskMutation,
   recordTaskMutation,
@@ -72,6 +73,12 @@ export async function patchTask(
       );
     }
     if (changes.status !== undefined) {
+      await assertStatusTransitionAllowed(
+        tx,
+        project.id,
+        before.status,
+        changes.status,
+      );
       changes.columnId = await resolveTaskStatusColumn(
         tx,
         project.id,

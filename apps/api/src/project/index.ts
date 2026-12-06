@@ -16,11 +16,11 @@ import {
 import {
   assertProjectBackgroundKeyMatchesContext,
   createProjectBackgroundUploadUrl,
-  deleteS3Object,
+  deleteStorageObject,
   getPrivateObject,
   isImageContentType,
   validateProjectBackgroundUploadInput,
-} from "../storage/s3";
+} from "../storage";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,
@@ -682,7 +682,7 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       currentProject?.backgroundObjectKey &&
       currentProject.backgroundObjectKey !== normalizedKey
     ) {
-      deleteS3Object(currentProject.backgroundObjectKey).catch((error) => {
+      deleteStorageObject(currentProject.backgroundObjectKey).catch((error) => {
         console.warn(`S3 cleanup error: ${error}`);
       });
     }
@@ -718,7 +718,7 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       .returning({ id: projectTable.id });
 
     if (updatedProject && currentProject?.backgroundObjectKey) {
-      deleteS3Object(currentProject.backgroundObjectKey).catch(() => {});
+      deleteStorageObject(currentProject.backgroundObjectKey).catch(() => {});
     }
 
     if (updatedProject) {

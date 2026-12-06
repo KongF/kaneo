@@ -17,6 +17,9 @@ coverage
 logs/
 browserstack-artifacts/
 
+# Local storage uploads (STORAGE_DRIVER=local)
+**/data/uploads/
+
 # Turbo
 .turbo
 

@@ -6,7 +6,7 @@ import {
   commentTable,
   taskTable,
 } from "../database/schema";
-import { deleteS3Object } from "./s3";
+import { deleteStorageObject } from "./index";
 
 const ASSET_URL_PATTERN = /\/api\/asset\/([a-z0-9]+)/gi;
 
@@ -147,7 +147,7 @@ export async function deleteS3Keys(
   keys: string[],
 ): Promise<PromiseSettledResult<void>[]> {
   const deleteResults = await Promise.allSettled(
-    keys.map((key) => deleteS3Object(key)),
+    keys.map((key) => deleteStorageObject(key)),
   );
 
   const failedDeletions = keys

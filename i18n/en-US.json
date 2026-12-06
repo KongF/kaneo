@@ -1174,6 +1174,7 @@
 			"selectTheme": "Select a theme",
 			"themeLight": "Light",
 			"themeDark": "Dark",
+			"themeFeishu": "Feishu",
 			"themeSystem": "Match system",
 			"language": "Language",
 			"selectLanguage": "Select a language",
@@ -1341,6 +1342,7 @@
 				"project": "Projects",
 				"task": "Tasks",
 				"label": "Labels",
+				"knowledge": "Knowledge base",
 				"workspace": "Workspace",
 				"organization": "Workspace administration",
 				"member": "Members",
@@ -1409,6 +1411,28 @@
 					"delete": {
 						"label": "Delete",
 						"description": "Can delete labels"
+					}
+				},
+				"knowledge": {
+					"create": {
+						"label": "Create",
+						"description": "Can create knowledge pages"
+					},
+					"read": {
+						"label": "Read",
+						"description": "Can view knowledge pages"
+					},
+					"update": {
+						"label": "Update",
+						"description": "Can edit knowledge pages and upload attachments"
+					},
+					"delete": {
+						"label": "Delete",
+						"description": "Can delete knowledge pages"
+					},
+					"share": {
+						"label": "Share",
+						"description": "Can create read-only share links"
 					}
 				},
 				"workspace": {
@@ -2004,6 +2028,14 @@
 			"subtitle": "The columns on your board, and what moves tasks between them.",
 			"columnsTitle": "Columns",
 			"columnsDescription": "Drag to reorder. Tasks in a done column count as completed.",
+			"transitionsTitle": "Status transitions",
+			"transitionsDescription": "Choose which states a task can move to from each state. Check every column to leave a state unrestricted.",
+			"transitionsFrom": "From \\ To",
+			"transitionsAny": "Any",
+			"transitionsSelf": "Same state",
+			"transitionCellAria": "Allow {{from}} → {{to}}",
+			"transitionsHint": "Checked cells are allowed transitions. Clear a row to block all moves, or check every cell to remove the restriction.",
+			"transitionsEmpty": "Add at least two columns to configure status transitions.",
 			"automationTitle": "Automations",
 			"automationDescription": "Move a linked task when something happens in a connected repository."
 		},
@@ -2029,7 +2061,13 @@
 			"deleteTitle": "Delete “{{name}}”?",
 			"deleteDescription": "Columns that still have tasks can't be deleted. Move those tasks first.",
 			"deleteConfirm": "Delete column",
-			"reorderError": "Failed to reorder columns"
+			"reorderError": "Failed to reorder columns",
+			"transitionsAria": "Configure status transitions for {{name}}",
+			"transitionsTitle": "Allowed next columns",
+			"transitionsRestrict": "Restrict transitions",
+			"transitionsHint": "Only the selected columns can receive tasks from this column.",
+			"transitionsHintUnrestricted": "No restriction: tasks can move to any column.",
+			"transitionsClear": "Remove restriction"
 		},
 		"customFields": {
 			"namePlaceholder": "Field name",
@@ -2929,6 +2967,194 @@
 			"save": "Save"
 		}
 	},
+	"knowledge": {
+		"pageTitle": "Knowledge base",
+		"newBase": "New knowledge base",
+		"newFolder": "New folder",
+		"newDocument": "New document",
+		"backToBases": "All knowledge bases",
+		"base": {
+			"createTitle": "New knowledge base",
+			"created": "Knowledge base created",
+			"namePlaceholder": "Knowledge base name",
+			"descriptionPlaceholder": "Description (optional)",
+			"create": "Create",
+			"cancel": "Cancel",
+			"noDescription": "No description",
+			"documentCount_one": "{{count}} document",
+			"documentCount_other": "{{count}} documents",
+			"delete": "Delete knowledge base",
+			"deleteConfirm": "Delete \"{{name}}\" and all of its folders and documents? This cannot be undone.",
+			"deleted": "Knowledge base deleted"
+		},
+		"tree": {
+			"searchPlaceholder": "Search documents...",
+			"searching": "Searching...",
+			"noResults": "No matching documents",
+			"empty": "No folders or documents yet",
+			"newDocument": "New document",
+			"createFolderTitle": "New folder",
+			"folderNamePlaceholder": "Folder name",
+			"folderCreated": "Folder created",
+			"folderActions": "Folder actions",
+			"renameFolder": "Rename folder",
+			"deleteFolder": "Delete folder",
+			"deleteFolderConfirm": "Delete this folder? Documents inside move to the base root.",
+			"folderNamePrompt": "Folder name",
+			"untitledDocument": "Untitled document",
+			"moveToRoot": "Drop here to move to the base root"
+		},
+		"empty": {
+			"title": "No knowledge bases yet",
+			"description": "Create a knowledge base to organize documents, runbooks, and notes for this workspace."
+		},
+		"emptyDocument": {
+			"title": "Select a document",
+			"description": "Choose a document in the sidebar, or create a new one."
+		},
+		"visibility": {
+			"workspace": "Workspace",
+			"members": "Specific members",
+			"private": "Private"
+		},
+		"settings": {
+			"title": "Knowledge base settings",
+			"description": "Manage this knowledge base's details and who can access it.",
+			"name": "Name",
+			"descriptionLabel": "Description",
+			"visibility": "Visibility",
+			"visibilityHint": "Workspace lets everyone with knowledge read access view this base. Specific members and Private only allow the people listed below.",
+			"members": "Members & roles",
+			"membersHint": "Admins manage settings and members; editors can create and edit documents; viewers can only read.",
+			"creator": "Creator",
+			"addMember": "Add member",
+			"memberPlaceholder": "Choose a workspace member",
+			"role": "Role",
+			"removeMember": "Remove member",
+			"removeMemberConfirm": "Remove this member from the knowledge base?",
+			"noMembers": "No members yet",
+			"roles": {
+				"admin": "Admin",
+				"editor": "Editor",
+				"viewer": "Viewer"
+			},
+			"save": "Save settings",
+			"saved": "Knowledge base settings saved"
+		},
+		"editor": {
+			"titlePlaceholder": "Document title",
+			"contentPlaceholder": "Start writing...",
+			"tagsPlaceholder": "Tags, separated by commas",
+			"folder": "Folder",
+			"rootFolder": "Base root",
+			"save": "Save",
+			"delete": "Delete document",
+			"deleteConfirm": "Delete this document? This cannot be undone.",
+			"deleted": "Document deleted",
+			"saved": "Document saved",
+			"shareLinkCopied": "Share link copied",
+			"createShareLink": "Create read-only share link",
+			"copyShareLink": "Copy read-only share link",
+			"disableShare": "Disable sharing",
+			"shareDisabled": "Sharing turned off",
+			"shared": "Read-only link enabled",
+			"unsaved": "Unsaved changes",
+			"saving": "Saving...",
+			"savedState": "All changes saved"
+		},
+		"aside": {
+			"outline": "Outline",
+			"emptyOutline": "Add headings to build an outline.",
+			"info": "Document info",
+			"creator": "Creator",
+			"createdAt": "Created",
+			"updatedAt": "Updated",
+			"words": "Words"
+		},
+		"history": {
+			"title": "Version history",
+			"description": "Earlier saves of this document. Restoring keeps the current state as a new version.",
+			"loading": "Loading versions...",
+			"empty": "No versions yet. Versions are created as the document changes.",
+			"unknownAuthor": "Unknown",
+			"restore": "Restore this version",
+			"restoreConfirm": "Restore this version? Your current content is saved to history first.",
+			"restored": "Document restored"
+		},
+		"comments": {
+			"title": "Comments",
+			"empty": "No comments yet. Start the discussion.",
+			"placeholder": "Write a comment...",
+			"submit": "Comment",
+			"delete": "Delete comment",
+			"deleteConfirm": "Delete this comment?",
+			"deleted": "Comment deleted",
+			"unknownAuthor": "Unknown"
+		},
+		"favorite": {
+			"add": "Add to favorites",
+			"remove": "Remove from favorites",
+			"added": "Added to favorites",
+			"removed": "Removed from favorites",
+			"section": "My favorites"
+		},
+		"recent": {
+			"title": "Recently viewed"
+		},
+		"share": {
+			"notFound": "This shared document does not exist or was unpublished.",
+			"copyLink": "Copy link",
+			"copied": "Link copied",
+			"updated": "Updated {{date}}",
+			"poweredBy": "Shared with Kaneo",
+			"readOnly": "Read-only"
+		},
+		"shareDialog": {
+			"title": "Share document",
+			"description": "Anyone with the link can view this read-only document.",
+			"on": "Sharing is on",
+			"off": "Sharing is off",
+			"onDescription": "Anyone with the link can view this document.",
+			"offDescription": "Only knowledge base members can open this document.",
+			"public": "Public",
+			"private": "Private",
+			"linkLabel": "Share link",
+			"copy": "Copy link",
+			"open": "Open in new tab",
+			"enable": "Create share link",
+			"regenerate": "Regenerate link",
+			"regenerateConfirm": "Regenerate the link? Everyone using the old link loses access.",
+			"regeneratedToast": "Share link regenerated",
+			"disable": "Stop sharing",
+			"disableConfirm": "Stop sharing? The current link will stop working.",
+			"disabledToast": "Sharing turned off",
+			"enabledToast": "Share link created"
+		},
+		"errors": {
+			"loadBaseFailed": "Unable to load the knowledge base.",
+			"loadDocumentFailed": "Unable to load the document.",
+			"createBaseFailed": "Unable to create the knowledge base.",
+			"deleteBaseFailed": "Unable to delete the knowledge base.",
+			"createDocumentFailed": "Unable to create the document.",
+			"saveFailed": "Unable to save the document.",
+			"deleteFailed": "Unable to delete the document.",
+			"createFolderFailed": "Unable to create the folder.",
+			"updateFolderFailed": "Unable to update the folder.",
+			"deleteFolderFailed": "Unable to delete the folder.",
+			"shareFailed": "Unable to update sharing.",
+			"updateBaseFailed": "Unable to update the knowledge base.",
+			"addMemberFailed": "Unable to add the member.",
+			"updateMemberFailed": "Unable to update the member role.",
+			"removeMemberFailed": "Unable to remove the member.",
+			"reorderFailed": "Unable to reorder the knowledge base.",
+			"loadVersionsFailed": "Unable to load version history.",
+			"restoreVersionFailed": "Unable to restore this version.",
+			"loadCommentsFailed": "Unable to load comments.",
+			"createCommentFailed": "Unable to post the comment.",
+			"deleteCommentFailed": "Unable to delete the comment.",
+			"favoriteFailed": "Unable to update favorites."
+		}
+	},
 	"navigation": {
 		"commandPalette": {
 			"suggestions": "Suggestions",
@@ -2961,6 +3187,7 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"myTasks": "My tasks",
+			"knowledge": "Knowledge",
 			"invitePeople": "Invite people"
 		},
 		"projectList": {
@@ -3333,7 +3560,10 @@
 			"in-review": "In Review",
 			"done": "Done",
 			"archived": "Archived",
-			"planned": "Planned"
+			"planned": "Planned",
+			"noTransitions": "No available transitions",
+			"transitionTo": "Transition to {{name}}",
+			"transitions": "Transitions"
 		},
 		"priority": {
 			"label": "Priority",
@@ -3854,6 +4084,7 @@
 		"descriptionLoadError": "The description could not be loaded. Retry to load the current version.",
 		"board": {
 			"reorderFailed": "Could not move task. Please try again.",
+			"transitionBlocked": "A task can't move from “{{from}}” to “{{to}}”. Choose an allowed column.",
 			"keyboardInstructions": "Press Space to preview and Enter to open this task. Use Alt or Option with the arrow keys to move it.",
 			"loadErrorTitle": "This board didn't load",
 			"loadErrorDescription": "Something went wrong while fetching its tasks. Check your connection and try again.",

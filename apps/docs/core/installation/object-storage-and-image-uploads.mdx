@@ -3,9 +3,9 @@ title: "Files and uploads"
 description: "Choose where task images and attachments are stored."
 ---
 
-File storage is optional. Kaneo works without it, but people cannot upload files into task descriptions or comments until you configure an S3-compatible backend.
+File storage is optional. Kaneo works without it, but people cannot upload files into task descriptions, comments, or knowledge documents until you configure a backend.
 
-Use [Silo](/core/installation/silo) to host storage yourself. If you already use a managed service, follow [AWS S3 or Cloudflare R2](/core/installation/storage-backends).
+Use `STORAGE_DRIVER=local` to keep files on the API's disk, [Silo](/core/installation/silo) to host object storage yourself, or a managed service from [AWS S3 or Cloudflare R2](/core/installation/storage-backends).
 
 ## How an upload works
 
@@ -27,6 +27,17 @@ The browser and the Kaneo API must both reach `S3_ENDPOINT`. Use a hostname such
 The storage bucket stays private. Kaneo checks access and serves files through its own API. Images appear inline; PDFs, ZIPs, and other files appear as attachments.
 
 ## Required configuration
+
+Choose one backend. For local disk:
+
+```env
+STORAGE_DRIVER=local
+UPLOAD_DIR=/var/lib/kaneo/uploads
+```
+
+Local uploads go through the Kaneo API instead of a bucket. Keep the directory on a persistent volume and share it between API instances; browser direct uploads and CORS do not apply. Back up this directory with the database.
+
+For S3-compatible storage:
 
 ```env
 S3_ENDPOINT=https://files.example.com

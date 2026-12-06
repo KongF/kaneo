@@ -6,6 +6,7 @@ import { publishEvent } from "../../events";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { assertTaskPosition } from "./next-task-position";
 import { publishTaskMutation } from "./task-mutation-effects";
+import { assertStatusTransitionAllowed } from "./assert-status-transition";
 
 type Reorder = { id: string; position: number; status?: string };
 export default async function reorderTasks(
@@ -85,6 +86,18 @@ export default async function reorderTasks(
       throw new HTTPException(404, {
         message: "Tasks must belong to the requested project",
       });
+    const statusBefore = new Map(before.map((task) => [task.id, task.status]));
+    for (const task of tasks) {
+      if (task.status === undefined) continue;
+      const previousStatus = statusBefore.get(task.id);
+      if (previousStatus === undefined) continue;
+      await assertStatusTransitionAllowed(
+        tx,
+        projectId,
+        previousStatus,
+        task.status,
+      );
+    }
     const values = tasks.map((task) => ({
       id: task.id,
       position: task.position,

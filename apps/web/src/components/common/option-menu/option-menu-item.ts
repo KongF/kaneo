@@ -5,6 +5,7 @@ export type OptionMenuItem = {
   label: string;
   icon?: ReactNode;
   selected?: boolean;
+  disabled?: boolean;
   hint?: string;
   pinned?: boolean;
 };

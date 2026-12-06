@@ -81,12 +81,17 @@ Name | Description | Default |
 
 ### Object Storage
 
-Kaneo uses S3-compatible object storage for private uploads in task descriptions and task comments.
+Kaneo uses S3-compatible object storage for private uploads in task descriptions and task comments. Set `STORAGE_DRIVER=local` to store uploads on the API's filesystem instead.
 
-For self-hosted storage, follow the [Silo setup](/core/installation/silo). For managed storage, see [AWS S3 and other providers](/core/installation/storage-backends). The endpoint must be reachable by both the API and the browser.
+For self-hosted object storage, follow the [Silo setup](/core/installation/silo). For managed storage, see [AWS S3 and other providers](/core/installation/storage-backends). For local disk, see [local storage](/core/installation/storage-backends#local-disk). The S3 endpoint must be reachable by both the API and the browser.
 
 Name | Description | Default |
 --- | --- | --- |
+| `STORAGE_DRIVER` | Upload backend: `s3` for an S3-compatible bucket, `local` for the API's filesystem. | `s3` |
+| `UPLOAD_DIR` | Directory used when `STORAGE_DRIVER=local`. Relative paths resolve from the API working directory. Mount a persistent volume for Docker. | `data/uploads` |
+| `UPLOAD_MAX_BYTES` | Maximum upload size in bytes. Falls back to `S3_MAX_IMAGE_UPLOAD_BYTES`. | `10485760` |
+| `UPLOAD_URL_TTL_SECONDS` | How long signed upload URLs remain valid. Falls back to `S3_PRESIGN_TTL_SECONDS`. | `300` |
+| `UPLOAD_KEY_PREFIX` | Optional key prefix for local storage. Falls back to `S3_KEY_PREFIX`. |  |
 | `S3_ENDPOINT` | The S3-compatible API endpoint used by the Kaneo API for presigned uploads. Example: `https://files.example.com`. |  |
 | `S3_BUCKET` | The bucket Kaneo will use for uploaded files. |  |
 | `S3_ACCESS_KEY_ID` | Access key used by the Kaneo API to create presigned upload URLs. Optional: leave unset (together with `S3_SECRET_ACCESS_KEY`) to use the default AWS credential provider chain (IAM role / IRSA / instance profile). |  |

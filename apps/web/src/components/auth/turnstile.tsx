@@ -71,7 +71,8 @@ export function Turnstile({
   onError,
 }: TurnstileProps) {
   const preference = useUserPreferencesStore((state) => state.theme);
-  const theme = preference === "system" ? "auto" : preference;
+  const theme =
+    preference === "light" || preference === "dark" ? preference : "auto";
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 

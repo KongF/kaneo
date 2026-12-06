@@ -12,11 +12,17 @@ type StatusColumn = {
 export function statusMenuOptions(
   columns: StatusColumn[],
   current: string | null | undefined,
+  allowedSlugs: string[] | null = null,
 ): OptionMenuItem[] {
+  const restricted = allowedSlugs !== null;
   return columns.map((column) => ({
     value: column.slug,
     label: getStatusDisplayLabel(column.slug, column.name),
     icon: getColumnIcon(column.slug, column.isFinal, column.icon),
     selected: column.slug === current,
+    disabled:
+      restricted &&
+      column.slug !== current &&
+      !(allowedSlugs ?? []).includes(column.slug),
   }));
 }

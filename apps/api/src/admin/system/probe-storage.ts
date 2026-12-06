@@ -1,4 +1,4 @@
-import { headStorageBucket, isStorageConfigured } from "../../storage/s3";
+import { headStorageBucket, isStorageConfigured } from "../../storage";
 import { safeErrorCode } from "./safe-error-code";
 import type { ServiceStatus } from "./service-status";
 import { withTimeout } from "./with-timeout";
@@ -10,6 +10,8 @@ type StorageProbe = {
 };
 
 const STORAGE_ENV = [
+  "STORAGE_DRIVER",
+  "UPLOAD_DIR",
   "S3_ENDPOINT",
   "S3_BUCKET",
   "S3_ACCESS_KEY_ID",

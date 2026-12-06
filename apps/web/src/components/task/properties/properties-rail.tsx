@@ -1,8 +1,8 @@
 import { Calendar, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import icons from "@/constants/project-icons";
-import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
+import { getColumnIcon } from "@/lib/column";
 import { formatDateShort } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
@@ -14,12 +14,12 @@ import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
 import TaskStartDatePopover from "../task-start-date-popover";
-import TaskStatusPopover from "../task-status-popover";
 import { AssigneeAvatar } from "./assignee-avatar";
 import { dueDateTextClass } from "./due-date-text-class";
 import { LabelsValue } from "./labels-value";
 import { PropertyRow } from "./property-row";
 import { PropertyValue } from "./property-value";
+import { TaskStatusTransitions } from "./task-status-transitions";
 import { useTaskProperties } from "./use-task-properties";
 
 type PropertiesRailProps = {
@@ -36,8 +36,16 @@ export function PropertiesRail({
   className,
 }: PropertiesRailProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
+  const {
+    task,
+    project,
+    labels,
+    status,
+    statusTargets,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
@@ -57,12 +65,10 @@ export function PropertiesRail({
     >
       <div className="flex flex-col gap-0.5">
         <PropertyRow label={t("tasks:status.label")}>
-          <TaskStatusPopover task={task}>
-            <PropertyValue data-task-action="status" shortcutId="changeStatus">
-              {getColumnIcon(task.status ?? "", status.isFinal, status.icon)}
-              <span className="truncate">{status.label}</span>
-            </PropertyValue>
-          </TaskStatusPopover>
+          <div className="flex h-7.5 min-w-0 flex-1 items-center gap-2 px-2 font-medium text-[13px] text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+            {getColumnIcon(task.status ?? "", status.isFinal, status.icon)}
+            <span className="truncate">{status.label}</span>
+          </div>
         </PropertyRow>
 
         <PropertyRow label={t("tasks:priority.label")}>
@@ -168,6 +174,8 @@ export function PropertiesRail({
           )}
         </PropertyRow>
       </div>
+
+      <TaskStatusTransitions task={task} targets={statusTargets} />
 
       <TaskCustomFieldRows taskId={taskId} projectId={projectId} />
     </aside>

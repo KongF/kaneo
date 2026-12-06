@@ -167,6 +167,27 @@ function KanbanBoard({
       return;
     }
 
+    const sourceColumn = findTaskColumn(canonical, activeId);
+    const destinationColumn = findTaskColumn(canonical, overId);
+    const sourceRestricted = sourceColumn?.transitionsRestricted ?? false;
+    const allowedTargets = sourceColumn?.allowedTransitionSlugs ?? [];
+    if (
+      sourceColumn &&
+      destinationColumn &&
+      sourceColumn.id !== destinationColumn.id &&
+      sourceRestricted &&
+      !allowedTargets.includes(destinationColumn.slug)
+    ) {
+      toast.error(
+        t("tasks:board.transitionBlocked", {
+          from: sourceColumn.name,
+          to: destinationColumn.name,
+        }),
+      );
+      onSettled();
+      return;
+    }
+
     const moved =
       insertAfterTarget === undefined
         ? moveBoardTask(canonical, activeId, overId, isAutomaticallySorted)

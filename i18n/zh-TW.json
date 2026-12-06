@@ -735,6 +735,7 @@
 			"selectTheme": "選擇主題",
 			"themeLight": "淺色",
 			"themeDark": "深色",
+			"themeFeishu": "飛書",
 			"themeSystem": "跟隨系統",
 			"language": "語言",
 			"selectLanguage": "選擇語言",
@@ -906,7 +907,8 @@
 				"member": "成員",
 				"invitation": "邀請",
 				"team": "團隊",
-				"ac": "角色與權限"
+				"ac": "角色與權限",
+				"knowledge": "Knowledge base"
 			},
 			"permissions": {
 				"project": {
@@ -1053,6 +1055,28 @@
 					"delete": {
 						"label": "刪除角色",
 						"description": "刪除自訂的工作區角色。"
+					}
+				},
+				"knowledge": {
+					"create": {
+						"description": "Can create knowledge pages",
+						"label": "Create"
+					},
+					"delete": {
+						"description": "Can delete knowledge pages",
+						"label": "Delete"
+					},
+					"read": {
+						"description": "Can view knowledge pages",
+						"label": "Read"
+					},
+					"share": {
+						"description": "Can create read-only share links",
+						"label": "Share"
+					},
+					"update": {
+						"description": "Can edit knowledge pages and upload attachments",
+						"label": "Update"
 					}
 				}
 			},
@@ -1226,6 +1250,14 @@
 			"subtitle": "看板上的欄位，以及在欄位之間移動任務的規則。",
 			"columnsTitle": "欄位",
 			"columnsDescription": "拖曳以調整順序。完成欄中的任務會視為已完成。",
+			"transitionsTitle": "狀態流轉",
+			"transitionsDescription": "設定任務在各個狀態之間允許的流轉路徑。全部勾選表示不限制。",
+			"transitionsFrom": "目前 \\ 目標",
+			"transitionsAny": "不限",
+			"transitionsSelf": "同一狀態",
+			"transitionCellAria": "允許 {{from}} → {{to}}",
+			"transitionsHint": "勾選的儲存格表示允許流轉。整列都不勾選表示禁止任何流轉；全部勾選表示不限制。",
+			"transitionsEmpty": "至少新增兩個欄位後才能設定狀態流轉。",
 			"automationTitle": "自動化",
 			"automationDescription": "已連接的 Repo 發生事件時，移動已連結的任務。"
 		},
@@ -1251,7 +1283,13 @@
 			"deleteTitle": "要刪除「{{name}}」嗎？",
 			"doneHeader": "完成",
 			"dragAria": "重新排序 {{name}}",
-			"reorderError": "無法重新排序欄位"
+			"reorderError": "無法重新排序欄位",
+			"transitionsAria": "設定 {{name}} 的狀態流轉規則",
+			"transitionsClear": "取消限制",
+			"transitionsHint": "只有勾選的欄位才能接收此欄位的任務。",
+			"transitionsHintUnrestricted": "未設定限制：任務可以移動到任何欄位。",
+			"transitionsRestrict": "限制流轉",
+			"transitionsTitle": "允許的下一個狀態欄"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -2912,7 +2950,8 @@
 			"home": "首頁",
 			"inbox": "收件匣",
 			"myTasks": "我的任務",
-			"invitePeople": "邀請成員"
+			"invitePeople": "邀請成員",
+			"knowledge": "Knowledge"
 		},
 		"projectList": {
 			"viewProject": "檢視專案",
@@ -3292,7 +3331,10 @@
 			"in-review": "審查中",
 			"done": "已完成",
 			"archived": "已封存",
-			"planned": "已規劃"
+			"planned": "已規劃",
+			"noTransitions": "暫無可用流轉",
+			"transitionTo": "轉 {{name}}",
+			"transitions": "狀態流轉"
 		},
 		"priority": {
 			"label": "優先順序",
@@ -3798,7 +3840,8 @@
 			"loadErrorTitle": "此看板未能載入",
 			"loadErrorDescription": "取得任務時發生錯誤。請檢查網路連線後再試一次。",
 			"refreshError": "無法重新整理此看板，內容可能不是最新的。",
-			"tryAgain": "重試"
+			"tryAgain": "重試",
+			"transitionBlocked": "任務無法從「{{from}}」移動到「{{to}}」。請選擇允許的欄位。"
 		},
 		"recurrence": {
 			"daily_other": "每 {{count}} 天",
@@ -5203,6 +5246,193 @@
 		},
 		"permissions": {
 			"photos": "Kaneo 會使用你的照片，為任務和留言附加圖片，以及設定你的個人頭像。"
+		}
+	},
+	"knowledge": {
+		"editor": {
+			"contentPlaceholder": "Write Markdown here...",
+			"copyShareLink": "Copy read-only share link",
+			"createShareLink": "Create read-only share link",
+			"delete": "Delete page",
+			"deleteConfirm": "Delete this page and its subpages? This cannot be undone.",
+			"deleted": "Page deleted",
+			"save": "Save",
+			"saved": "Page saved",
+			"savedState": "All changes saved",
+			"shared": "Read-only link enabled",
+			"shareDisabled": "Sharing turned off",
+			"shareLinkCopied": "Share link copied",
+			"tagsPlaceholder": "Tags, separated by commas",
+			"titlePlaceholder": "Page title",
+			"unsaved": "Unsaved changes",
+			"disableShare": "Disable sharing",
+			"folder": "Folder",
+			"rootFolder": "Base root",
+			"saving": "Saving..."
+		},
+		"empty": {
+			"description": "Create a page to write docs, notes, and runbooks for this workspace.",
+			"title": "Your knowledge base is empty"
+		},
+		"errors": {
+			"deleteFailed": "Unable to delete the page.",
+			"saveFailed": "Unable to save the page.",
+			"shareFailed": "Unable to update sharing.",
+			"createBaseFailed": "Unable to create the knowledge base.",
+			"createDocumentFailed": "Unable to create the document.",
+			"createFolderFailed": "Unable to create the folder.",
+			"deleteBaseFailed": "Unable to delete the knowledge base.",
+			"deleteFolderFailed": "Unable to delete the folder.",
+			"loadBaseFailed": "Unable to load the knowledge base.",
+			"loadDocumentFailed": "Unable to load the document.",
+			"updateFolderFailed": "Unable to update the folder.",
+			"addMemberFailed": "Unable to add the member.",
+			"removeMemberFailed": "Unable to remove the member.",
+			"updateBaseFailed": "Unable to update the knowledge base.",
+			"updateMemberFailed": "Unable to update the member role.",
+			"reorderFailed": "Unable to reorder the knowledge base.",
+			"createCommentFailed": "Unable to post the comment.",
+			"deleteCommentFailed": "Unable to delete the comment.",
+			"favoriteFailed": "Unable to update favorites.",
+			"loadCommentsFailed": "Unable to load comments.",
+			"loadVersionsFailed": "Unable to load version history.",
+			"restoreVersionFailed": "Unable to restore this version."
+		},
+		"pageTitle": "Knowledge base",
+		"share": {
+			"notFound": "This shared page does not exist or was unpublished.",
+			"copied": "Link copied",
+			"copyLink": "Copy link",
+			"poweredBy": "Shared with Kaneo",
+			"updated": "Updated {{date}}",
+			"readOnly": "Read-only"
+		},
+		"tree": {
+			"empty": "No pages yet",
+			"noResults": "No matching pages",
+			"searching": "Searching...",
+			"searchPlaceholder": "Search pages...",
+			"deleteFolder": "Delete folder",
+			"deleteFolderConfirm": "Delete this folder? Documents inside move to the base root.",
+			"folderActions": "Folder actions",
+			"folderNamePrompt": "Folder name",
+			"newDocument": "New document",
+			"renameFolder": "Rename folder",
+			"untitledDocument": "Untitled document",
+			"moveToRoot": "Drop here to move to the base root",
+			"createFolderTitle": "New folder",
+			"folderCreated": "Folder created",
+			"folderNamePlaceholder": "Folder name"
+		},
+		"backToBases": "All knowledge bases",
+		"base": {
+			"cancel": "Cancel",
+			"create": "Create",
+			"delete": "Delete knowledge base",
+			"deleteConfirm": "Delete \"{{name}}\" and all of its folders and documents? This cannot be undone.",
+			"deleted": "Knowledge base deleted",
+			"descriptionPlaceholder": "Description (optional)",
+			"documentCount_other": "{{count}} documents",
+			"namePlaceholder": "Knowledge base name",
+			"noDescription": "No description",
+			"created": "Knowledge base created",
+			"createTitle": "New knowledge base"
+		},
+		"emptyDocument": {
+			"description": "Choose a document in the sidebar, or create a new one.",
+			"title": "Select a document"
+		},
+		"newBase": "New knowledge base",
+		"newDocument": "New document",
+		"newFolder": "New folder",
+		"settings": {
+			"addMember": "Add member",
+			"creator": "Creator",
+			"description": "Manage this knowledge base's details and who can access it.",
+			"descriptionLabel": "Description",
+			"memberPlaceholder": "Choose a workspace member",
+			"members": "Members & roles",
+			"membersHint": "Admins manage settings and members; editors can create and edit documents; viewers can only read.",
+			"name": "Name",
+			"noMembers": "No members yet",
+			"removeMember": "Remove member",
+			"removeMemberConfirm": "Remove this member from the knowledge base?",
+			"role": "Role",
+			"roles": {
+				"admin": "Admin",
+				"editor": "Editor",
+				"viewer": "Viewer"
+			},
+			"save": "Save settings",
+			"saved": "Knowledge base settings saved",
+			"title": "Knowledge base settings",
+			"visibility": "Visibility",
+			"visibilityHint": "Workspace lets everyone with knowledge read access view this base. Specific members and Private only allow the people listed below."
+		},
+		"visibility": {
+			"members": "Specific members",
+			"private": "Private",
+			"workspace": "Workspace"
+		},
+		"aside": {
+			"createdAt": "Created",
+			"creator": "Creator",
+			"emptyOutline": "Add headings to build an outline.",
+			"info": "Document info",
+			"outline": "Outline",
+			"updatedAt": "Updated",
+			"words": "Words"
+		},
+		"comments": {
+			"delete": "Delete comment",
+			"deleteConfirm": "Delete this comment?",
+			"deleted": "Comment deleted",
+			"empty": "No comments yet. Start the discussion.",
+			"placeholder": "Write a comment...",
+			"submit": "Comment",
+			"title": "Comments",
+			"unknownAuthor": "Unknown"
+		},
+		"favorite": {
+			"add": "Add to favorites",
+			"added": "Added to favorites",
+			"remove": "Remove from favorites",
+			"removed": "Removed from favorites",
+			"section": "My favorites"
+		},
+		"history": {
+			"description": "Earlier saves of this document. Restoring keeps the current state as a new version.",
+			"empty": "No versions yet. Versions are created as the document changes.",
+			"loading": "Loading versions...",
+			"restore": "Restore this version",
+			"restoreConfirm": "Restore this version? Your current content is saved to history first.",
+			"restored": "Document restored",
+			"title": "Version history",
+			"unknownAuthor": "Unknown"
+		},
+		"recent": {
+			"title": "Recently viewed"
+		},
+		"shareDialog": {
+			"copy": "Copy link",
+			"description": "Anyone with the link can view this read-only document.",
+			"disable": "Stop sharing",
+			"disableConfirm": "Stop sharing? The current link will stop working.",
+			"disabledToast": "Sharing turned off",
+			"enable": "Create share link",
+			"enabledToast": "Share link created",
+			"linkLabel": "Share link",
+			"off": "Sharing is off",
+			"offDescription": "Only knowledge base members can open this document.",
+			"on": "Sharing is on",
+			"onDescription": "Anyone with the link can view this document.",
+			"open": "Open in new tab",
+			"private": "Private",
+			"public": "Public",
+			"regenerate": "Regenerate link",
+			"regenerateConfirm": "Regenerate the link? Everyone using the old link loses access.",
+			"regeneratedToast": "Share link regenerated",
+			"title": "Share document"
 		}
 	}
 }

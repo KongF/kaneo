@@ -558,6 +558,112 @@ export function assertProjectBackgroundKeyMatchesContext(
   return suffix === `background-${context.version}`;
 }
 
+export type KnowledgeAssetUploadContext = {
+  workspaceId: string;
+  documentId: string;
+  filename: string;
+  contentType: string;
+};
+
+export function buildKnowledgeAssetObjectKeyPrefix(
+  context: Pick<KnowledgeAssetUploadContext, "workspaceId" | "documentId">,
+) {
+  return [
+    "workspace",
+    sanitizePathSegment(context.workspaceId),
+    "knowledge",
+    sanitizePathSegment(context.documentId),
+    "attachments",
+  ].join("/");
+}
+
+export function buildKnowledgeAssetObjectKey(
+  context: KnowledgeAssetUploadContext,
+) {
+  const extension = getFileExtension(context.filename);
+  const timestamp = Date.now();
+  const randomId = createId();
+  const baseName = sanitizePathSegment(
+    context.filename.replace(/\.[^/.]+$/, "") || "file",
+  ).slice(0, 64);
+  const fileName = extension
+    ? `${baseName}-${timestamp}-${randomId}.${extension}`
+    : `${baseName}-${timestamp}-${randomId}`;
+
+  return `${buildKnowledgeAssetObjectKeyPrefix(context)}/${fileName}`;
+}
+
+export function validateKnowledgeAssetUploadInput(
+  contentType: string,
+  size: number,
+) {
+  const maxUploadBytes = getStorageConfig().maxImageUploadBytes;
+
+  if (!contentType.trim()) {
+    throw new Error("A valid content type is required.");
+  }
+
+  if (!Number.isSafeInteger(size) || size <= 0) {
+    throw new Error("Upload size must be a positive safe integer.");
+  }
+
+  if (size > maxUploadBytes) {
+    throw new Error(
+      `Upload exceeds the maximum upload size of ${Math.floor(maxUploadBytes / (1024 * 1024))}MB.`,
+    );
+  }
+}
+
+export async function createKnowledgeAssetUploadUrl(
+  context: KnowledgeAssetUploadContext & { size: number },
+): Promise<{
+  key: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
+}> {
+  validateKnowledgeAssetUploadInput(context.contentType, context.size);
+  const config = getStorageConfig();
+  const client = getClient(config);
+  const key = applyKeyPrefix(
+    config.keyPrefix,
+    buildKnowledgeAssetObjectKey(context),
+  );
+
+  const command = new PutObjectCommand({
+    Bucket: config.bucket,
+    Key: key,
+    ContentType: context.contentType,
+    ContentLength: context.size,
+  });
+
+  const uploadUrl = await getSignedUrl(client, command, {
+    expiresIn: config.presignTtlSeconds,
+    signableHeaders: new Set(["content-length", "content-type"]),
+  });
+
+  return {
+    key,
+    uploadUrl,
+    headers: { "Content-Type": context.contentType },
+  };
+}
+
+export function assertKnowledgeAssetKeyMatchesContext(
+  key: string,
+  context: Pick<KnowledgeAssetUploadContext, "workspaceId" | "documentId">,
+) {
+  const config = getStorageConfig();
+  const objectPrefix = buildKnowledgeAssetObjectKeyPrefix(context);
+  const fullPrefix = `${applyKeyPrefix(config.keyPrefix, objectPrefix)}/`;
+
+  if (!key.startsWith(fullPrefix)) {
+    return false;
+  }
+
+  const suffix = key.slice(fullPrefix.length);
+  return /^[A-Za-z0-9._-]+$/.test(suffix) && !suffix.startsWith(".");
+}
+
 export async function getPrivateObject(key: string): Promise<AssetObject> {
   const config = getStorageConfig();
   const client = getClient(config);

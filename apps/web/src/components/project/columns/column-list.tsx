@@ -48,7 +48,13 @@ export function ColumnList({ projectId }: ColumnListProps) {
 
   const update = async (
     id: string,
-    data: { name?: string; icon?: string; isFinal?: boolean },
+    data: {
+      name?: string;
+      icon?: string;
+      isFinal?: boolean;
+      transitionsRestricted?: boolean;
+      allowedTransitionSlugs?: string[];
+    },
     fallbackKey: string,
   ) => {
     try {

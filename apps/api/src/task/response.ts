@@ -140,6 +140,14 @@ export const boardColumnSchema = z
     icon: z.string().nullable(),
     isFinal: z.boolean(),
     position: z.number().optional(),
+    allowedTransitionSlugs: z.array(z.string()).optional().openapi({
+      description:
+        "Column slugs a task may move to from this column, in board order. Only applies when transitionsRestricted is true.",
+    }),
+    transitionsRestricted: z.boolean().optional().openapi({
+      description:
+        "When true, tasks may only move to the columns listed in allowedTransitionSlugs.",
+    }),
     tasks: z.array(boardTaskSchema),
   })
   .openapi("BoardColumn");

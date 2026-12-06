@@ -1,6 +1,7 @@
 import createImageUpload, {
   finalizeImageUpload,
 } from "@/fetchers/task/create-image-upload";
+import { resolveStorageUploadUrl } from "@/lib/storage-upload-url";
 
 const allowedImageMimeTypes = new Set([
   "image/apng",
@@ -56,7 +57,7 @@ export async function uploadTaskImage({
     surface,
   });
 
-  const response = await fetch(upload.uploadUrl, {
+  const response = await fetch(resolveStorageUploadUrl(upload.uploadUrl), {
     method: "PUT",
     headers: upload.headers,
     body: file,

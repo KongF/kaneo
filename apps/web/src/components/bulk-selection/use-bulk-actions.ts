@@ -53,6 +53,35 @@ export function useBulkActions(
   const count = selectedTaskIds.size;
   const taskIds = () => Array.from(selectedTaskIds);
 
+  // Targets every selected task may move to. Null means no restriction.
+  const statusTargets = useMemo(() => {
+    if (!project) return null;
+    const selected = project.columns.flatMap((column) =>
+      column.tasks.filter((task) => selectedTaskIds.has(task.id)),
+    );
+    if (selected.length === 0) return null;
+
+    const allowedByTask: string[][] = [];
+    for (const task of selected) {
+      const column = project.columns.find(
+        (entry) => entry.slug === task.status,
+      );
+      if (!column?.transitionsRestricted) return null;
+      allowedByTask.push(column.allowedTransitionSlugs ?? []);
+    }
+
+    const targets = new Set<string>();
+    for (const column of project.columns) {
+      const reachable = selected.every(
+        (task, index) =>
+          task.status === column.slug ||
+          allowedByTask[index].includes(column.slug),
+      );
+      if (reachable) targets.add(column.slug);
+    }
+    return targets;
+  }, [project, selectedTaskIds]);
+
   const run = async (
     action: () => Promise<unknown>,
     success: string,
@@ -71,6 +100,7 @@ export function useBulkActions(
   return {
     count,
     columns: project?.columns ?? [],
+    statusTargets,
     members,
     labels,
     permissions: {

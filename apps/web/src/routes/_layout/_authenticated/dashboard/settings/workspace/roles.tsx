@@ -69,6 +69,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   project: "Projects",
   task: "Tasks",
   label: "Labels",
+  knowledge: "Knowledge base",
   workspace: "Workspace",
 };
 
@@ -188,6 +189,26 @@ const PERMISSION_LABELS: Record<
   "label:delete": {
     label: "Delete labels",
     description: "Permanently delete labels from this workspace.",
+  },
+  "knowledge:create": {
+    label: "Create knowledge pages",
+    description: "Write docs, notes, and runbooks in this workspace.",
+  },
+  "knowledge:read": {
+    label: "View knowledge pages",
+    description: "Read knowledge base content.",
+  },
+  "knowledge:update": {
+    label: "Edit knowledge pages",
+    description: "Edit pages and upload attachments.",
+  },
+  "knowledge:delete": {
+    label: "Delete knowledge pages",
+    description: "Permanently delete knowledge pages and their subpages.",
+  },
+  "knowledge:share": {
+    label: "Share knowledge pages",
+    description: "Create and revoke read-only share links.",
   },
   "workspace:read": {
     label: "Access workspace",

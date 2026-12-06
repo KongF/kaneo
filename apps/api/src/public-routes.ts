@@ -12,6 +12,7 @@ import { handleGithubWebhookRoute } from "./github-integration";
 import { handleGitlabWebhookRoute } from "./gitlab-integration";
 import { tangledWebhook } from "./tangled-integration/webhook";
 import getInstanceStatus from "./instance/controllers/get-instance-status";
+import { registerPublicKnowledgeRoutes } from "./knowledge/public-routes";
 import { createRoute, errorResponse, jsonResponse, z } from "./openapi";
 import { dispatchPluginWebhook, servePluginAsset } from "./plugin-host";
 import { getPublicProject } from "./project/controllers/get-public-project";
@@ -186,6 +187,8 @@ export function registerPublicRoutes(api: OpenAPIHono<ApiEnvironment>) {
     const result = await getInvitationDetails(id);
     return c.json(result);
   });
+
+  registerPublicKnowledgeRoutes(api);
 
   return { publicProjectApi, invitationPublicApi, tangledWebhookApi };
 }

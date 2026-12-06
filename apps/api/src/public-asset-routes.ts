@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ApiEnvironment } from "./api-environment";
 import db, { schema } from "./database";
 import { createRoute, errorResponse, z } from "./openapi";
-import { getPrivateObject } from "./storage/s3";
+import { getPrivateObject } from "./storage";
 import getAvatar from "./user/controllers/get-avatar";
 import {
   authorizeAssetAccess,

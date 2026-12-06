@@ -13,13 +13,14 @@ const PRIORITIES = ["urgent", "high", "medium", "low", "no-priority"];
 
 export function useBulkOptions(actions: BulkActions) {
   const { t } = useTranslation();
-  const { columns, members, labels } = actions;
+  const { columns, members, labels, statusTargets } = actions;
 
   return useMemo(() => {
     const columnOptions: OptionMenuItem[] = columns.map((column) => ({
       value: column.id,
       label: column.name,
       icon: getColumnIcon(column.id, column.isFinal, column.icon),
+      disabled: statusTargets !== null && !statusTargets.has(column.id),
     }));
     const priorityOptions: OptionMenuItem[] = PRIORITIES.map((priority) => ({
       value: priority,
@@ -49,5 +50,5 @@ export function useBulkOptions(actions: BulkActions) {
       ),
     }));
     return { columnOptions, priorityOptions, memberOptions, labelOptions };
-  }, [columns, members, labels, t]);
+  }, [columns, members, labels, statusTargets, t]);
 }

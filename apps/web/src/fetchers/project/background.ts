@@ -1,5 +1,6 @@
 import { client } from "@kaneo/libs";
 import { HttpError } from "@/lib/http-error";
+import { resolveStorageUploadUrl } from "@/lib/storage-upload-url";
 
 export async function uploadProjectBackground(projectId: string, file: File) {
   const uploadResponse = await client.project[":id"]["background-upload"].$put({
@@ -10,11 +11,14 @@ export async function uploadProjectBackground(projectId: string, file: File) {
   if (!uploadResponse.ok) throw await HttpError.fromResponse(uploadResponse);
   const upload = await uploadResponse.json();
 
-  const storageResponse = await fetch(upload.uploadUrl, {
-    method: "PUT",
-    headers: upload.headers,
-    body: file,
-  });
+  const storageResponse = await fetch(
+    resolveStorageUploadUrl(upload.uploadUrl),
+    {
+      method: "PUT",
+      headers: upload.headers,
+      body: file,
+    },
+  );
   if (!storageResponse.ok) throw new Error();
 
   const finalizeResponse = await client.project[":id"][

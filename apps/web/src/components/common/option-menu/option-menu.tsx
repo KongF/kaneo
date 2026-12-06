@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isEditableTarget } from "@/lib/shortcuts/registry";
+import { cn } from "@/lib/cn";
 import type { OptionMenuItem } from "./option-menu-item";
 
 type OptionMenuProps = {
@@ -34,7 +35,7 @@ export function OptionMenu({
   const selectByNumber = (key: string) => {
     if (query || !/^[1-9]$/.test(key)) return false;
     const option = filtered[Number(key) - 1];
-    if (!option) return false;
+    if (!option || option.disabled) return false;
     onSelect(option.value);
     return true;
   };
@@ -102,8 +103,14 @@ export function OptionMenu({
                   key={option.value}
                   value={option}
                   aria-current={option.selected || undefined}
-                  onClick={() => onSelect(option.value)}
-                  className="flex h-8 cursor-default select-none items-center gap-2 rounded-md px-2 text-[13px] text-foreground outline-none data-highlighted:bg-accent [&_svg]:size-3.5"
+                  aria-disabled={option.disabled || undefined}
+                  onClick={() => {
+                    if (!option.disabled) onSelect(option.value);
+                  }}
+                  className={cn(
+                    "flex h-8 cursor-default select-none items-center gap-2 rounded-md px-2 text-[13px] text-foreground outline-none data-highlighted:bg-accent [&_svg]:size-3.5",
+                    option.disabled && "opacity-50",
+                  )}
                 >
                   {option.icon && (
                     <span className="inline-flex size-4 shrink-0 items-center justify-center">

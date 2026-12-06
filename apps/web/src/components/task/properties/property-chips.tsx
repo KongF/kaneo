@@ -15,10 +15,10 @@ import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
 import TaskStartDatePopover from "../task-start-date-popover";
-import TaskStatusPopover from "../task-status-popover";
 import { AssigneeAvatar } from "./assignee-avatar";
 import { dueDateTextClass } from "./due-date-text-class";
 import { LabelsValue } from "./labels-value";
+import { TaskStatusTransitions } from "./task-status-transitions";
 import { useTaskProperties } from "./use-task-properties";
 
 type PropertyChipsProps = {
@@ -42,8 +42,16 @@ export function PropertyChips({
   className,
 }: PropertyChipsProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
+  const {
+    task,
+    project,
+    labels,
+    status,
+    statusTargets,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
@@ -59,12 +67,10 @@ export function PropertyChips({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <TaskStatusPopover task={task}>
-          <button type="button" data-task-action="status" className={chip}>
-            {getColumnIcon(task.status ?? "", status.isFinal, status.icon)}
-            <span className="truncate">{status.label}</span>
-          </button>
-        </TaskStatusPopover>
+        <span className={chip}>
+          {getColumnIcon(task.status ?? "", status.isFinal, status.icon)}
+          <span className="truncate">{status.label}</span>
+        </span>
         <TaskPriorityPopover task={task}>
           <button type="button" data-task-action="priority" className={chip}>
             {getPriorityIcon(task.priority ?? "")}
@@ -160,6 +166,7 @@ export function PropertyChips({
           className="h-8"
         />
       </div>
+      <TaskStatusTransitions task={task} targets={statusTargets} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   customType,
   foreignKey,
@@ -617,6 +618,9 @@ export const columnTable = pgTable(
     icon: text("icon"),
     color: text("color"),
     isFinal: boolean("is_final").default(false).notNull(),
+    transitionsRestricted: boolean("transitions_restricted")
+      .default(false)
+      .notNull(),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
@@ -626,6 +630,46 @@ export const columnTable = pgTable(
       .notNull(),
   },
   (table) => [index("column_projectId_idx").on(table.projectId)],
+);
+
+// Allowed status transitions for a column. Rules apply only while the source
+// column has transitionsRestricted set; with no rows, every move is blocked.
+export const columnTransitionTable = pgTable(
+  "column_transition",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    fromColumnId: text("from_column_id")
+      .notNull()
+      .references(() => columnTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    toColumnId: text("to_column_id")
+      .notNull()
+      .references(() => columnTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("column_transition_from_to_idx").on(
+      table.fromColumnId,
+      table.toColumnId,
+    ),
+    index("column_transition_projectId_idx").on(table.projectId),
+    index("column_transition_toColumnId_idx").on(table.toColumnId),
+  ],
 );
 
 export const workflowRuleTable = pgTable(
@@ -1802,6 +1846,361 @@ export const pluginStorageTable = pgTable(
       table.pluginId,
       table.workspaceId,
       table.key,
+    ),
+  ],
+);
+
+// Workspace-level knowledge bases. Each base owns a folder tree and documents.
+export const knowledgeBaseTable = pgTable(
+  "knowledge_base",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    description: text("description").default("").notNull(),
+    // workspace: every workspace member with knowledge:read can access.
+    // members: only explicit rows in knowledge_base_member.
+    // private: only the creator and explicit members.
+    visibility: text("visibility").default("workspace").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("knowledge_base_workspaceId_idx").on(table.workspaceId)],
+);
+
+// Per-base roles. Explicit rows override the workspace role for people the
+// creator invites; workspace owners/admins and the base creator always stay
+// admins so a base can never become unmanageable.
+export const knowledgeBaseMemberTable = pgTable(
+  "knowledge_base_member",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    baseId: text("base_id")
+      .notNull()
+      .references(() => knowledgeBaseTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    role: text("role").default("viewer").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("knowledge_base_member_baseId_userId_idx").on(
+      table.baseId,
+      table.userId,
+    ),
+    index("knowledge_base_member_userId_idx").on(table.userId),
+  ],
+);
+
+// Folders group documents inside a base and can nest through `parentId`.
+export const knowledgeFolderTable = pgTable(
+  "knowledge_folder",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    baseId: text("base_id")
+      .notNull()
+      .references(() => knowledgeBaseTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    parentId: text("parent_id").references(
+      (): AnyPgColumn => knowledgeFolderTable.id,
+      {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      },
+    ),
+    name: text("name").notNull(),
+    // Sibling ordering within the same parent folder.
+    position: integer("position").default(0).notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("knowledge_folder_baseId_idx").on(table.baseId),
+    index("knowledge_folder_parentId_idx").on(table.parentId),
+  ],
+);
+
+// Documents hold Markdown produced by the Tiptap editor. A non-null
+// `shareToken` makes the document readable through the anonymous share route.
+export const knowledgeDocumentTable = pgTable(
+  "knowledge_document",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    baseId: text("base_id")
+      .notNull()
+      .references(() => knowledgeBaseTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    folderId: text("folder_id").references(() => knowledgeFolderTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    title: text("title").notNull(),
+    content: text("content").default("").notNull(),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    // Sibling ordering within the same folder (or base root).
+    position: integer("position").default(0).notNull(),
+    shareToken: text("share_token").unique(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("knowledge_document_baseId_idx").on(table.baseId),
+    index("knowledge_document_folderId_idx").on(table.folderId),
+    index("knowledge_document_search_idx").using(
+      "gin",
+      sql`to_tsvector('simple', coalesce(${table.title}, '') || ' ' || coalesce(${table.content}, ''))`,
+    ),
+  ],
+);
+
+export const knowledgeAssetTable = pgTable(
+  "knowledge_asset",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => knowledgeDocumentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    objectKey: text("object_key").notNull().unique(),
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    kind: text("kind").default("image").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("knowledge_asset_workspaceId_idx").on(table.workspaceId),
+    index("knowledge_asset_documentId_idx").on(table.documentId),
+  ],
+);
+
+// Point-in-time copies of a document's title and content, written before an
+// edit overwrites the current state so people can review and restore history.
+export const knowledgeDocumentVersionTable = pgTable(
+  "knowledge_document_version",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => knowledgeDocumentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    title: text("title").notNull(),
+    content: text("content").default("").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("knowledge_document_version_documentId_idx").on(
+      table.documentId,
+      table.createdAt,
+    ),
+  ],
+);
+
+// Discussion attached to a document. Authors can delete their own comments;
+// knowledge base admins can remove any comment.
+export const knowledgeDocumentCommentTable = pgTable(
+  "knowledge_document_comment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => knowledgeDocumentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    authorId: text("author_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("knowledge_document_comment_documentId_idx").on(
+      table.documentId,
+      table.createdAt,
+    ),
+  ],
+);
+
+// Per-user favorites for the knowledge base list and quick access.
+export const knowledgeBaseFavoriteTable = pgTable(
+  "knowledge_base_favorite",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    baseId: text("base_id")
+      .notNull()
+      .references(() => knowledgeBaseTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("knowledge_base_favorite_userId_baseId_idx").on(
+      table.userId,
+      table.baseId,
+    ),
+  ],
+);
+
+// Latest time each person opened a document, powering "Recently viewed".
+export const knowledgeDocumentViewTable = pgTable(
+  "knowledge_document_view",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => knowledgeDocumentTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    viewedAt: timestamp("viewed_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("knowledge_document_view_userId_documentId_idx").on(
+      table.userId,
+      table.documentId,
+    ),
+    index("knowledge_document_view_userId_viewedAt_idx").on(
+      table.userId,
+      table.viewedAt,
     ),
   ],
 );

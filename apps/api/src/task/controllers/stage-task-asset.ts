@@ -8,7 +8,7 @@ import {
   isImageContentType,
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
-} from "../../storage/s3";
+} from "../../storage";
 
 type Upload = { filename: string; contentType: string; size: number };
 async function uploadContext(projectId: string, userId: string) {

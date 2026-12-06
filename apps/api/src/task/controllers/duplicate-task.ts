@@ -16,7 +16,7 @@ import {
 import { publishEvent } from "../../events";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { contentReferencesAsset } from "../../storage/cleanup-assets";
-import { copyTaskAssetObject, deleteS3Object } from "../../storage/s3";
+import { copyTaskAssetObject, deleteStorageObject } from "../../storage";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import {
   filterAssignableUsers,
@@ -35,7 +35,7 @@ import { nextTaskPosition } from "./next-task-position";
 async function discardCopiedObjects(objectKeys: string[]) {
   await Promise.all(
     objectKeys.map((objectKey) =>
-      deleteS3Object(objectKey).catch((error) => {
+      deleteStorageObject(objectKey).catch((error) => {
         console.error("Failed to discard a duplicated task asset:", error);
       }),
     ),

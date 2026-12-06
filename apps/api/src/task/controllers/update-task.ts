@@ -14,6 +14,7 @@ import {
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { assertTaskPosition } from "./next-task-position";
+import { assertStatusTransitionAllowed } from "./assert-status-transition";
 
 async function updateTask(
   id: string,
@@ -106,6 +107,8 @@ async function updateTask(
         message: "Task order changed; refresh before updating",
       });
     existingTask = locked;
+
+    await assertStatusTransitionAllowed(tx, projectId, locked.status, status);
 
     const [task] = await tx
       .update(taskTable)

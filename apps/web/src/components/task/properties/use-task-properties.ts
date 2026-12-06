@@ -23,10 +23,20 @@ export function useTaskProperties(
     (column) => column.slug === task?.status || column.id === task?.status,
   );
 
+  const statusTargets = statusColumn
+    ? columns.filter(
+        (column) =>
+          column.slug !== statusColumn.slug &&
+          (!statusColumn.transitionsRestricted ||
+            (statusColumn.allowedTransitionSlugs ?? []).includes(column.slug)),
+      )
+    : [];
+
   return {
     task,
     project,
     labels,
+    statusTargets,
     status: {
       label: getStatusDisplayLabel(task?.status ?? "", statusColumn?.name),
       isFinal: statusColumn?.isFinal ?? false,

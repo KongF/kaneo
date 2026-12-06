@@ -59,6 +59,7 @@ import type { ApiEnvironment, AppEnvironment } from "./api-environment";
 import { registerAuthenticatedRoutes } from "./authenticated-routes";
 import { registerPublicAssetRoutes } from "./public-asset-routes";
 import { registerPublicRoutes } from "./public-routes";
+import { registerLocalStorageRoutes } from "./storage/local-routes";
 import { authenticatedApiMiddleware } from "./utils/authenticated-api-middleware";
 import { registerWebSocketRoutes } from "./ws/routes";
 
@@ -234,6 +235,7 @@ export function createApp() {
   );
 
   registerPublicAssetRoutes(api, apiKeyRateLimited.ref);
+  registerLocalStorageRoutes(api);
 
   const configApi = api.route("/config", config);
 

@@ -6,7 +6,7 @@ import {
   type InstanceSettings,
   resolveInstanceSettings,
 } from "../instance-settings/resolve-instance-settings";
-import { isStorageConfigured } from "../storage/s3";
+import { isStorageConfigured } from "../storage";
 import {
   parseCustomOAuthAccountUrl,
   parseManagedProfileFields,
